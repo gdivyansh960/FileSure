@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <title>Company directory</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="search.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-name">Company directory</div>
+  </header>
+
+  <main class="container">
+    <section class="search-section" aria-labelledby="search-heading">
+      <h1 id="search-heading">Find a company</h1>
+      <p class="search-hint" id="search-hint">Search by current name, former name, or company number (CIN).</p>
+
+      <form id="search-form" role="search">
+        <fieldset id="search-controls" disabled>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="query" type="search" aria-label="Company search" aria-describedby="search-hint" placeholder="Enter a name or company number" maxlength="120" autocomplete="off" spellcheck="false">
+            <button class="search-button" type="submit">Search</button>
+          </div>
+
+          <div class="examples">
+            <span>Try</span>
+            <button type="button" data-example="Yashodeep Agro">Yashodeep Agro</button>
+            <button type="button" data-example="Everline Foods Pvt Ltd">Everline Foods Pvt Ltd</button>
+            <button type="button" data-example="U63241UP2023PTC100000">U63241UP2023PTC100000</button>
+          </div>
+
+          <div class="filters">
+            <label for="state">State
+              <select id="state"><option value="">All states</option></select>
+            </label>
+            <label for="status">Status
+              <select id="status"><option value="">All statuses</option></select>
+            </label>
+            <button class="clear-button" id="clear-filters" type="button" disabled>Clear filters</button>
+          </div>
+        </fieldset>
+      </form>
+      <noscript><p>Enable JavaScript to search the company directory.</p></noscript>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="results-header">
+        <h2 id="results-heading">Results</h2>
+        <p id="result-count" role="status">Loading company records…</p>
+      </div>
+      <div class="empty-state" id="empty-state" hidden>
+        <p id="empty-message" role="status"></p>
+        <button class="clear-button" id="clear-result-filters" type="button" hidden>Clear filters</button>
+      </div>
+      <ul class="results-grid" id="results"></ul>
+      <button class="more-button" id="show-more" type="button" hidden>Show more companies</button>
+    </section>
+
+    <template id="company-card">
+      <li class="company-card" tabindex="-1">
+        <div class="card-heading">
+          <h3 data-field="name"></h3>
+          <span class="status" data-field="status"></span>
+        </div>
+        <p class="company-number" data-field="company_number"></p>
+        <dl class="company-details">
+          <div><dt>State</dt><dd data-field="state"></dd></div>
+          <div><dt>Incorporated</dt><dd data-field="incorporated"></dd></div>
+          <div><dt>Paid-up capital</dt><dd data-field="paid_up_capital_inr"></dd></div>
+        </dl>
+        <p class="match-note" hidden></p>
+      </li>
+    </template>
+  </main>
+</body>
+</html>

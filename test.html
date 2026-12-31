@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company search tests</title>
+</head>
+<body>
+  <h1>Company search tests</h1>
+  <p id="summary" role="status">Loading companies.csv…</p>
+  <ul id="results"></ul>
+  <script src="search.js"></script>
+  <script>
+    async function runTests() {
+      const response = await fetch("companies.csv");
+      if (!response.ok) throw new Error(`companies.csv returned HTTP ${response.status}`);
+
+      // The supplied CSV has seven fields per row and no quoted values.
+      const [header, ...rows] = (await response.text()).trim().split(/\r?\n/);
+      const columns = header.split(",");
+      const companies = rows.map(row => Object.fromEntries(
+        row.split(",").map((value, index) => [columns[index], value])
+      ));
+
+      function firstMatch(query, number, reason, matchedField) {
+        const match = searchCompanies(companies, query)[0];
+        return match?.company.company_number === number &&
+          match.reason === reason && match.matchedField === matchedField;
+      }
+
+      const repeated = [
+        "U80156RJ2000PTC102055", "U20269DL1985PTC126715",
+        "U49764DL2015PTC170829", "U88446RJ1997PTC180419"
+      ];
+      const repeatedMatches = searchCompanies(companies, "Yashodeep Agro");
+      const tests = [
+        ["Company number: u91543wb1991ptc100411", firstMatch(
+          " u91543wb1991ptc100411 ", "U91543WB1991PTC100411", "Exact company number", "company_number"
+        )],
+        ["Misspelt name: Qulilon Agro India", firstMatch(
+          "Qulilon Agro India", "U91543WB1991PTC100411", "Spelling match", "name"
+        )],
+        ["Old name: Everline Foods (Private Limited)", firstMatch(
+          "Everline Foods (Private Limited)", "U91543WB1991PTC100411", "Exact old name", "old_name"
+        )],
+        ["Repeated name: all four exact Yashodeep Agro rows rank first",
+          repeated.every((number, index) => {
+            const match = repeatedMatches[index];
+            return match?.company.company_number === number && match.reason === "Exact current name";
+          }) && repeatedMatches.filter(match => match.reason === "Exact current name").length === 4]
+      ];
+
+      const results = document.querySelector("#results");
+      for (const [label, passed] of tests) {
+        const item = document.createElement("li");
+        item.textContent = `${passed ? "PASS" : "FAIL"} — ${label}`;
+        results.append(item);
+      }
+      const passed = tests.filter(([, success]) => success).length;
+      document.querySelector("#summary").textContent = `${passed} of ${tests.length} tests passed.`;
+    }
+
+    runTests().catch(error => {
+      document.querySelector("#summary").textContent = location.protocol === "file:"
+        ? "Open this page through a local HTTP server so it can load companies.csv."
+        : `Could not run tests. ${error.message}`;
+    });
+  </script>
+</body>
+</html>
